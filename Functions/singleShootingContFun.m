@@ -1,4 +1,4 @@
-function [data] = singleShootingContFun(X0,Xf,mu,tspan,namestr)
+function [data] = singleShootingContFun(X0,Xf,mu,tspan,xi,namestr)
 %singleShootingFun is a single shooting algorithum that finds periodic
 %   orbits in the HR4BP system.
 %-----------------------inputs---------------------------------------------
@@ -16,7 +16,16 @@ function [data] = singleShootingContFun(X0,Xf,mu,tspan,namestr)
 %
 % Author: Decker Lazzeri
 % Last Mod: 10/24/2026
-    
+
+% Display Start and Shooting
+disp("####################### " + namestr +...
+        " Shooting #######################")
+
+% Display parameters
+disp("----------------------")
+fprintf("tf = %.5f      xi = %.5f\n",[tspan(end) xi])
+disp("----------------------")
+
 % Tighten Tolerances
 opts = odeset('AbsTol',1e-12,'RelTol',1e-12);
 
@@ -30,36 +39,55 @@ P_0 = X0(5:end);
 tol = 1e-10; % Set tolerance
 c = 0;  % Initalize counter
 G = ones(size(InitalPos));
+errorArray = nan(50,1);
 warning('off', 'MATLAB:ode113:IntegrationTolNotMet');
 while abs(norm(G)) > tol
     % Update counter
     c = c + 1;
 
-    % Stop if we could not find a periodic orbit
-    % if c > 120
-    %     warning("Could not find a Periodic Orbit")
-    %     data.("Iteration" + c).X0 = nan(size(X0));
-    %     data.("Iteration" + c).X = nan(size(X));
-    %     data.("Iteration" + c).t = nan(size(t));
-    %     data.("Iteration" + c).X0_adjust = nan(size(X0));
-    %     data.("Iteration" + c).flag = false;
-    %     break
-    % end
     lastwarn('');   % clear previous warning
 
     % Call ODE
     [t,X] = ode113(@(t,X) NondimenThreeBodyProblemEOM(X,mu),...
         tspan,X0,opts);
 
+    % Calculate G
+    G = Xf- transpose(X(end,1:4));
+
+    % Save the error into the array
+    if c <= length(errorArray)
+        errorArray(c) = norm(G);
+    else
+        errorArray = [errorArray(2:end); norm(G)];
+    end
+
     % If we cannot meet tolerances, then stop and marked failed
     [~, warnID] = lastwarn;
-    if strcmp(warnID, 'MATLAB:ode113:IntegrationTolNotMet')
-        % Display ODE Failed
-        fprintf(repmat('\b',1,numel('Running]')))
-        fprintf('Failed]   ')
+    if strcmp(warnID, 'MATLAB:ode113:IntegrationTolNotMet') ||...
+            abs(norm(G)) > 1e4
+        % Skip to the next line
+        fprintf('\n')
 
         % Display warning
-        warning("Could not find a Periodic Orbit")
+        warning("Could not find a Solution")
+
+        % Save nan data
+        data.("Iteration" + c).X0 = nan(size(X0));
+        data.("Iteration" + c).X = nan(size(X));
+        data.("Iteration" + c).t = nan(size(t));
+        data.("Iteration" + c).X0_adjust = nan(size(X0));
+        data.("Iteration" + c).flag = false;
+        break
+    end
+
+    % If we are not moving anywhere
+    if norm(errorArray(1) - errorArray(end)) < 0.1 && c > 50 ...
+            && norm(G) > 1
+        % Skip to the next line
+        fprintf('\n')
+
+        % Display warning
+        warning("Could not find a Solution")
 
         % Save nan data
         data.("Iteration" + c).X0 = nan(size(X0));
@@ -76,9 +104,6 @@ while abs(norm(G)) > tol
     data.("Iteration" + c).t = t;
     data.("Iteration" + c).flag = true;
 
-    % Calculate G
-    G = Xf- transpose(X(end,1:4));
-
     % Finite Difference
     delPj = 1e-8;
     delP = [[delPj;0;0;0],[0;delPj;0;0],[0;0;delPj;0],[0;0;0;delPj]];
@@ -92,27 +117,32 @@ while abs(norm(G)) > tol
     end
 
     % Update adjoint
-    xi = 0.1;
     P_0 = P_0 - xi.*(dGdP \ G);
     X0 = [InitalPos;P_0];
 
     % Save adjustments
     data.("Iteration" + c).P_adjust = P_0;
 
+    % Delete prev display
+    if c > 1
+        fprintf(repmat('\b', 1, secondlen+firstlen))
+    end
+
     % Display information
-    fprintf("Iteration " + c + " Error = %.9f \n",abs(norm(G)));
-    fprintf("   New P0 = [%.5f, %.5f, %.5f, %.5f]\n\n",...
-        P_0)
+    firstlen = fprintf("Iteration " + c + " Error = %.9f\n",abs(norm(G)));
+    secondlen = fprintf("   New P0 = [%.5g, %.5g, %.5g, %.5g]",P_0);
 end
+% Skip to the next line
+fprintf('\n')
 
 % Save number of iterations
 data.Iterations = c;
 
 % Display shooting is done
 if data.("Iteration" + c).flag
-    disp("#######################" + namestr +...
+    disp("####################### " + namestr +...
         " Shooting Successful #######################")
 else
-    disp("#######################" + namestr +...
+    disp("####################### " + namestr +...
         " Shooting Failed #######################")
 end

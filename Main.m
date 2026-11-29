@@ -39,18 +39,21 @@ r_0 = [-mu-r;0];
 v_circ = sqrt((1-mu)/r)-r;
 t_f = 2.*pi.*sqrt((r^3)/(1-mu));
 X0 = [r_0;0;v_circ];
-out = singleShootingFun(X0,mu,[0 t_f]," Circle");
+tspan = linspace(0,t_f,5);
+out = singleShootingFun(X0,mu,tspan," Circle");
 
 c = out.Iterations;
 x = out.("Iteration" + c).X(:,1);
 y = out.("Iteration" + c).X(:,2);
 figure()
-plot(x,y)
+scatter(x,y,36,"black","Marker","*")
 hold on
 EarthX = -mu;
 MoonX = 1-mu;
-scatter(EarthX,0)
-scatter(MoonX,0)
+scatter(EarthX,0,36,"blue","filled")
+scatter(MoonX,0,36,"black","filled")
+scatter(L4(1),L4(2),36,"cyan","filled")
+scatter(L5(1),L5(2),36,"cyan","filled")
 hold off
 grid on
 axis equal
@@ -63,71 +66,95 @@ if figSave == 1
 end
 
 %% L4
-% Inital conditions
+% Set end time array
+tend = [.5*pi,pi];
+
+% Set xi arrray
+xi = 0.1:0.1:0.9;
+
+% Set X0 array
 c = out.Iterations;
-X0 = transpose(out.("Iteration" + c).X(end,1:4));
-P_0 = [0;0;0;-0.01];    % Adjoint control transformation
-X0 = [X0;P_0];
+X0_array = transpose(out.("Iteration" + c).X(:,1:4));
 
-% Final Conditions
-r_f = L4;   v_f = [0;0];
-Xf = [r_f;v_f];
-
-% Run Single shooting
-out = singleShootingContFun(X0,Xf,mu,linspace(0,pi,200),"test");
-
-c = out.Iterations;
-x = out.("Iteration" + c).X(:,1);
-y = out.("Iteration" + c).X(:,2);
-dx = out.("Iteration" + c).X(:,3);
-dy = out.("Iteration" + c).X(:,4);
-time = out.("Iteration" + c).t;
-u = nan(length(time),2);
-for idx = 1:length(time)
-    X = transpose(out.("Iteration" + c).X(idx,:));
-    [~,u(idx,:)] = NondimenThreeBodyProblemEOM(X,mu);
+% Change X0
+for x0idx = 1:size(X0_array,2)
+    solNum = 0;
+    % Inital conditions
+    X0 = X0_array(:,x0idx);
+    P_0 = [0;0;-(X0(3:4)./norm(X0(3:4))).*0.01];
+    XP0 = [X0;P_0];
+    % Final Conditions
+    r_f = L4;   v_f = [0;0];
+    Xf = [r_f;v_f];
+    % Change time
+    for timeidx = 1:length(tend)
+        % Change tspan
+        tspan = linspace(0,tend(timeidx),200);
+        % Change xi
+        for xiidx = 1:length(xi)
+            % Make name string
+            namestr = "X0 " + string(x0idx);
+            % Run Single shooting
+            out = singleShootingContFun(XP0,Xf,mu,tspan,xi(xiidx),namestr);
+            
+            % % If solution failed, kick it harder
+            % c = out.Iterations;
+            % if ~out.("Iteration" + c).flag
+            %     P0Array = 0.02:0.01:0.1;
+            %     for pidx = 1:length(P0Array)
+            %         P_01 = [0;0;-(X0(3:4)./norm(X0(3:4))).*P0Array(pidx)];
+            %         XP01 = [X0;P_01];
+            %         % Make name string
+            %         namestr = "X0 " + string(x0idx) + "." + string(pidx);
+            %         % Run Single shooting
+            %         out = singleShootingContFun(XP01,Xf,mu,tspan,xi(xiidx),namestr);
+            %         % If it passed, then move on from kicking
+            %         c = out.Iterations;
+            %         if out.("Iteration" + c).flag
+            %             break
+            %         end
+            %     % For end
+            %     end
+            % % If end
+            % end
+            % If it passed, then move on from changing xi
+            c = out.Iterations;
+            if out.("Iteration" + c).flag
+                break
+            end
+        % End change xi
+        end
+        % If a solution found, save it
+        c = out.Iterations;
+        if out.("Iteration" + c).flag
+            solNum = solNum + 1;
+            results.("X0_" + string(x0idx)).("sol_" + solNum).X = ...
+                out.("Iteration" + c).X;
+            results.("X0_" + string(x0idx)).("sol_" + solNum).t = ...
+                out.("Iteration" + c).t;
+            results.("X0_" + string(x0idx)).("sol_" + solNum).X0 = ...
+                out.("Iteration" + c).X0;
+            results.("X0_" + string(x0idx)).("sol_" + solNum).time =...
+                out.("Iteration" + c).t;
+            u = nan(length(out.("Iteration" + c).t),2);
+            for idx = 1:length(out.("Iteration" + c).t)
+                X = transpose(out.("Iteration" + c).X(idx,:));
+                [~,u(idx,:)] = NondimenThreeBodyProblemEOM(X,mu);
+            end
+            results.("X0_" + string(x0idx)).("sol_" + solNum).u = u;
+            results.("X0_" + string(x0idx)).("sol_" + solNum).uMax =...
+                max(vecnorm(u,2,2));
+        end
+    % End change tend
+    end
+% end change x0
 end
-figure()
-plot(x,y)
-hold on
-quiver(x,y,u(:,1),u(:,2))
-EarthX = -mu;
-MoonX = 1-mu;
-scatter(EarthX,0)
-scatter(MoonX,0)
-scatter(L4(1),L4(2))
-hold off
-grid on
-axis equal
 
-% Show plot in figure pop-up
-if figPop == 0; set(gcf,'Visible','off'); end
-% Save figure
-if figSave == 1
-    figName = get(gcf,"Name");
-    saveas(gcf, pwd + "\Figures\" + figName + ".png")
-end
+%% Plot stuff
 
-figure()
-tiledlayout(2,2)
-nexttile
-plot(time,dx)
-subtitle("dx")
-nexttile
-plot(time,dy)
-subtitle("dy")
-nexttile
-plot(time,u(:,1))
-subtitle("ux")
-nexttile
-plot(time,u(:,2))
-subtitle("uy")
+plotsolution(results,L4,L5,mu)
 
 
-% Show plot in figure pop-up
-if figPop == 0; set(gcf,'Visible','off'); end
-% Save figure
-if figSave == 1
-    figName = get(gcf,"Name");
-    saveas(gcf, pwd + "\Figures\" + figName + ".png")
-end
+
+%% End of Code
+toc

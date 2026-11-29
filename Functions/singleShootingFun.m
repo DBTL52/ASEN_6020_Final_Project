@@ -91,10 +91,16 @@ while abs(norm(deltX)) > tol
     % Save adjustments
     data.("Iteration" + c).X0_adjust = InitalPos;
 
+    % Delete prev display
+    if c > 1
+        fprintf(repmat('\b', 1, secondlen+firstlen))
+    end
+
     % Display information
-    fprintf("Iteration " + c + " Error = %.9f \n",abs(norm(deltX)));
-    fprintf("   New X0 = [%.5f, %.5f, %.5f, %.5f]\n\n",...
-        X0(1:4))
+    firstlen = fprintf("Iteration " + c +...
+        " Error = %.9f \n",abs(norm(deltX)));
+    secondlen = fprintf("   New X0 = [%.5f, %.5f, %.5f, %.5f]\n\n",...
+        X0(1:4));
 end
 
 % Save number of iterations
