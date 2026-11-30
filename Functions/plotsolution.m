@@ -38,6 +38,7 @@ function plotsolution(dataStruct,L4,L5,mu)
             subtitle("$y$",Interpreter="latex")
             
             nexttile
+            text(0,0.5,"U Max = " + string(umax))
             ax = gca;
             ax.Visible = 'off'; % Hide axes to show only text
 

@@ -97,30 +97,25 @@ for x0idx = 1:size(X0_array,2)
             % Run Single shooting
             out = singleShootingContFun(XP0,Xf,mu,tspan,xi(xiidx),namestr);
             
-            % % If solution failed, kick it harder
-            % c = out.Iterations;
-            % if ~out.("Iteration" + c).flag
-            %     P0Array = 0.02:0.01:0.1;
-            %     for pidx = 1:length(P0Array)
-            %         P_01 = [0;0;-(X0(3:4)./norm(X0(3:4))).*P0Array(pidx)];
-            %         XP01 = [X0;P_01];
-            %         % Make name string
-            %         namestr = "X0 " + string(x0idx) + "." + string(pidx);
-            %         % Run Single shooting
-            %         out = singleShootingContFun(XP01,Xf,mu,tspan,xi(xiidx),namestr);
-            %         % If it passed, then move on from kicking
-            %         c = out.Iterations;
-            %         if out.("Iteration" + c).flag
-            %             break
-            %         end
-            %     % For end
-            %     end
-            % % If end
-            % end
-            % If it passed, then move on from changing xi
+            % If solution failed, kick it harder
             c = out.Iterations;
-            if out.("Iteration" + c).flag
-                break
+            if ~out.("Iteration" + c).flag
+                P0Array = 0.02:0.01:0.1;
+                for pidx = 1:length(P0Array)
+                    P_01 = [0;0;-(X0(3:4)./norm(X0(3:4))).*P0Array(pidx)];
+                    XP01 = [X0;P_01];
+                    % Make name string
+                    namestr = "X0 " + string(x0idx) + "." + string(pidx);
+                    % Run Single shooting
+                    out = singleShootingContFun(XP01,Xf,mu,tspan,xi(xiidx),namestr);
+                    % If it passed, then move on from kicking
+                    c = out.Iterations;
+                    if out.("Iteration" + c).flag
+                        break
+                    end
+                % For end
+                end
+            % If end
             end
         % End change xi
         end
@@ -154,6 +149,12 @@ end
 
 plotsolution(results,L4,L5,mu)
 
+%% Animate
+x = results.X0_1.sol_2.X(:,1);
+y = results.X0_1.sol_2.X(:,2);
+ux = results.X0_1.sol_2.u(:,1);
+uy = results.X0_1.sol_2.u(:,2);
+animatetrajectory(x,y,ux,uy)
 
 
 %% End of Code
