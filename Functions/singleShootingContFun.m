@@ -121,7 +121,7 @@ while abs(norm(G)) > tol
     X0 = [InitalPos;P_0];
 
     % Save adjustments
-    data.("Iteration" + c).P_adjust = P_0;
+    data.("Iteration" + c).Error = abs(norm(G));
 
     % Delete prev display
     if c > 1

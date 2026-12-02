@@ -71,6 +71,12 @@ for x0idx = 1:size(X0_array,2)
                 results.("X0_" + string(x0idx)).("sol_" + solNum).u = u;
                 results.("X0_" + string(x0idx)).("sol_" + solNum).uMax =...
                     max(vecnorm(u,2,2));
+                error = nan(c,1);
+                for idx = 1:c
+                    error(idx) = out.("Iteration" + c).Error;
+                end
+                results.("X0_" + string(x0idx)).("sol_" + solNum).err = ...
+                    error;
             end
             % If it passed, then move on from kicking
             c = out.Iterations;
@@ -149,6 +155,12 @@ for x0idx = 1:size(X0_array,2)
                 results.("X0_" + string(x0idx)).("sol_" + solNum).u = u;
                 results.("X0_" + string(x0idx)).("sol_" + solNum).uMax =...
                     max(vecnorm(u,2,2));
+                error = nan(c,1);
+                for idx = 1:c
+                    error(idx) = out.("Iteration" + c).Error;
+                end
+                results.("X0_" + string(x0idx)).("sol_" + solNum).err = ...
+                    error;
             end
             % If it passed, then move on from kicking
             c = out.Iterations;

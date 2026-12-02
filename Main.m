@@ -46,17 +46,22 @@ c = out.Iterations;
 x = out.("Iteration" + c).X(:,1);
 y = out.("Iteration" + c).X(:,2);
 figure()
-scatter(x,y,36,"black","Marker","*")
+scatter(x,y,72,"black","Marker","*",DisplayName="S/C Start Points")
 hold on
 EarthX = -mu;
 MoonX = 1-mu;
-scatter(EarthX,0,36,"blue","filled")
-scatter(MoonX,0,36,"black","filled")
-scatter(L4(1),L4(2),36,"cyan","filled")
-scatter(L5(1),L5(2),36,"cyan","filled")
+scatter(EarthX,0,108,rgb(1,:),"filled",DisplayName="Earth")
+scatter(MoonX,0,72,rgb(12,:),"filled",DisplayName="Moon")
+scatter(L4(1),L4(2),72,rgb(10,:),"filled","Marker","square",DisplayName="L4")
+scatter(L5(1),L5(2),72,rgb(10,:),"filled","Marker","diamond",DisplayName="L5")
 hold off
 grid on
 axis equal
+legend(Interpreter="latex")
+title("Circular Restricted 3 Body Problem")
+fontsize(fSize,"points")
+xlabel("X-Position")
+ylabel("Y-Position")
 % Show plot in figure pop-up
 if figPop == 0; set(gcf,'Visible','off'); end
 % Save figure
@@ -76,12 +81,11 @@ xi = 0.1:0.1:0.9;
 c = out.Iterations;
 X0_array = transpose(out.("Iteration" + c).X(1:4,1:4));
 
-runTrajectories(L4,L5,X0_array,tend,mu)
+%runTrajectories(L4,L5,X0_array,tend,mu)
 
 
 %% Plot stuff
-load("Data\L4Results_01-Dec-2026_17-43-27.mat")
-plotsolution(results,L4,L5,mu)
+
 
 
 
