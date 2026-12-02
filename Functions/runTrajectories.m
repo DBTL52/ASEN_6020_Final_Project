@@ -1,4 +1,14 @@
 function runTrajectories(L4,L5,X0_array,tend,mu)
+%runTrajectories is a function that finds optimal controled trajectories
+%   from the given starting points for the given amount of time. This saves
+%   the results in a .mat file.
+%-----------------------inputs---------------------------------------------
+%   L4 - (2,1) - (x,y) location of the L4 point
+%   L5 - (2,1) - (x,y) location of the L5 point
+%   X0_array - (4,n) - n inital starting states
+%   tend - 1D array - The end times wanted to be analised
+%   mu - double - mu value for the CR3BP
+%-----------------------outputs--------------------------------------------
 
 % Set xi arrray
 xi = 0.1:0.1:0.9;

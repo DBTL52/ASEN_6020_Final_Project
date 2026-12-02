@@ -1,21 +1,17 @@
 function [data] = singleShootingContFun(X0,Xf,mu,tspan,xi,namestr)
-%singleShootingFun is a single shooting algorithum that finds periodic
-%   orbits in the HR4BP system.
+%singleShootingFun is a single shooting algorithum that finds and optimal
+%   control of a satillite in the CR3BP system.
 %-----------------------inputs---------------------------------------------
-%   tspan - 1D array - The tspan variable to go into ODE
 %   X0 - (4,1) - The inital state vector  [x;y;dx;dy]
-%   m - double - distance parameter for the 3rd larger body
-%   nu - double - mass parameter defining the relationship between the two
+%   Xf - (4,1) - The final state vector  [x;y;dx;dy]
+%   mu - double - mass parameter defining the relationship between the two
 %       primaries
-%   tend - double - the time at the end of the time span (for display
-%       purposes)
+%   tspan - 1D array - The tspan variable to go into ODE
+%   xi - double - the scaling factor that promotes numberical stability
 %   namestr - string - A name that the user gives to display in command
 %       window
 %-----------------------outputs--------------------------------------------
-%   out - struct - output structure type variable
-%
-% Author: Decker Lazzeri
-% Last Mod: 10/24/2026
+%   data - struct - output structure type variable
 
 % Display Start and Shooting
 disp("####################### " + namestr +...

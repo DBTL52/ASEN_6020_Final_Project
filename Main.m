@@ -12,7 +12,7 @@ set(groot,'DefaultAxesXLimitMethod','padded')
 figPop = true;
 
 % Save figures Boolean
-figSave = false;
+figSave = true;
 
 % Plot Font Size
 fSize = 16;
@@ -45,7 +45,7 @@ out = singleShootingFun(X0,mu,tspan," Circle");
 c = out.Iterations;
 x = out.("Iteration" + c).X(:,1);
 y = out.("Iteration" + c).X(:,2);
-figure()
+figure(name="CR3BP")
 scatter(x,y,72,"black","Marker","*",DisplayName="S/C Start Points")
 hold on
 EarthX = -mu;
