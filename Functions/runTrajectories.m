@@ -83,7 +83,7 @@ for x0idx = 1:size(X0_array,2)
                     max(vecnorm(u,2,2));
                 error = nan(c,1);
                 for idx = 1:c
-                    error(idx) = out.("Iteration" + c).Error;
+                    error(idx) = out.("Iteration" + idx).Error;
                 end
                 results.("X0_" + string(x0idx)).("sol_" + solNum).err = ...
                     error;

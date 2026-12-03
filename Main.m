@@ -86,8 +86,34 @@ X0_array = transpose(out.("Iteration" + c).X(1:4,1:4));
 
 %% Plot stuff
 
+L4results = load("Data\L4Results_01-Dec-2026_19-07-51.mat");
 
+L5results = load("Data\L5Results_01-Dec-2026_19-07-51.mat");
 
+%plotsolution(L4results.results,L4,L5,mu,figSave,figPop)
 
+X = L4results.results.X0_1.sol_1.X;
+u = L4results.results.X0_1.sol_1.u;
+Pr = X(:,5:6);  Pv = X(:,7:8);
+H = nan(size(X,1),1);
+for idx = 1:size(X,1)
+    % vectors
+    xy = X(idx,1:2)';
+    dxdy = X(idx,3:4)';
+    pr = X(idx,5:6)';
+    pv = X(idx,7:8)';
+
+    % Get partials
+    [Vx,Vy,~,~,~] = getPartials(dxdy(1),dxdy(2),mu);
+    
+    % Get Acceleration
+    ddxddy = [2*dxdy(2)+Vx+u(idx,1);-2*dxdy(1)+Vy+u(idx,2)];
+
+    % Calculate Hameltonian
+    H(idx) = transpose(pr)*dxdy + transpose(pv)*ddxddy - .5*norm(pv).^2;
+end
+
+figure()
+plot(H)
 %% End of Code
 toc

@@ -1,4 +1,4 @@
-function plotsolution(dataStruct,L4,L5,mu)
+function plotsolution(dataStruct,L4,L5,mu,figSave,figPop)
     
     % Get information
     X0_names = fieldnames(dataStruct);
@@ -38,7 +38,14 @@ function plotsolution(dataStruct,L4,L5,mu)
             subtitle("$y$",Interpreter="latex")
             
             nexttile
-            text(0,0.5,"U Max = " + string(umax))
+            text(0,0.5,"U Max = " + string(umax),...
+                "HorizontalAlignment","center")
+            hold on
+            text(0,0,"X_0 = " + X0_names{idx},...
+                "HorizontalAlignment","center")
+            text(0,1,"t_f = " + string(t(end)),...
+                "HorizontalAlignment","center")
+            hold off
             ax = gca;
             ax.Visible = 'off'; % Hide axes to show only text
 
@@ -63,6 +70,14 @@ function plotsolution(dataStruct,L4,L5,mu)
             scatter(L4(1),L4(2),36,"cyan","filled",DisplayName="L4")
             scatter(L5(1),L5(2),36,"cyan","filled",DisplayName="L5")
             hold off
+
+            % Show plot in figure pop-up
+            if figPop == 0; set(gcf,'Visible','off'); end
+            % Save figure
+            if figSave == 1
+                figName = get(gcf,"Name");
+                saveas(gcf, pwd + "\Figures\" + figName + ".png")
+            end
         end
     end
     
