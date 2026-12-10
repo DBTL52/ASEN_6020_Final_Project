@@ -25,6 +25,7 @@ secStr = ['###################################\n' ...
 
 % Colors
 rgb = orderedcolors("gem12");
+rgbEarth = orderedcolors("earth");
 
 % Add function foulder
 addpath("Functions")
@@ -50,7 +51,7 @@ scatter(x,y,72,"black","Marker","*",DisplayName="S/C Start Points")
 hold on
 EarthX = -mu;
 MoonX = 1-mu;
-scatter(EarthX,0,108,rgb(1,:),"filled",DisplayName="Earth")
+scatter(EarthX,0,108,rgbEarth(4,:),"filled",DisplayName="Earth")
 scatter(MoonX,0,72,rgb(12,:),"filled",DisplayName="Moon")
 scatter(L4(1),L4(2),72,rgb(10,:),"filled","Marker","square",DisplayName="L4")
 scatter(L5(1),L5(2),72,rgb(10,:),"filled","Marker","diamond",DisplayName="L5")
@@ -70,50 +71,66 @@ if figSave == 1
     saveas(gcf, pwd + "\Figures\" + figName + ".png")
 end
 
-%% Run Trajectories
-% Set end time array
-tend = [0.5,1,.5*pi,pi,1.5*pi];
-
-% Set xi arrray
-xi = 0.1:0.1:0.9;
-
-% Set X0 array
-c = out.Iterations;
-X0_array = transpose(out.("Iteration" + c).X(1:4,1:4));
-
-%runTrajectories(L4,L5,X0_array,tend,mu)
-
 
 %% Plot stuff
+% Load in L4
+L4results1 = load("Data\L4Results_09-Dec-2026_16-33-09.mat");
+L4results2 = load("Data\L4Results_01-Dec-2026_19-07-51.mat");
+L4results3 = load("Data\L4Results_09-Dec-2026_20-36-01.mat");
 
-L4results = load("Data\L4Results_01-Dec-2026_19-07-51.mat");
+% Load in L5
+L5results1 = load("Data\L5Results_09-Dec-2026_16-33-09.mat");
+L5results2 = load("Data\L5Results_01-Dec-2026_19-07-51.mat");
 
-L5results = load("Data\L5Results_01-Dec-2026_19-07-51.mat");
+% Plot L4
+plotsolution(L4results1.results,L4,L5,mu,figSave,figPop,fSize,"L4_1_")
+plotsolution(L4results2.results,L4,L5,mu,figSave,figPop,fSize,"L4_2_")
+plotsolution(L4results3.results,L4,L5,mu,figSave,figPop,fSize,"L4_3_")
 
-%plotsolution(L4results.results,L4,L5,mu,figSave,figPop)
+% Plot L5
+plotsolution(L5results1.results,L4,L5,mu,figSave,figPop,fSize,"L5_1_")
+plotsolution(L5results2.results,L4,L5,mu,figSave,figPop,fSize,"L5_2_")
 
-X = L4results.results.X0_1.sol_1.X;
-u = L4results.results.X0_1.sol_1.u;
-Pr = X(:,5:6);  Pv = X(:,7:8);
-H = nan(size(X,1),1);
-for idx = 1:size(X,1)
-    % vectors
-    xy = X(idx,1:2)';
-    dxdy = X(idx,3:4)';
-    pr = X(idx,5:6)';
-    pv = X(idx,7:8)';
-
-    % Get partials
-    [Vx,Vy,~,~,~] = getPartials(dxdy(1),dxdy(2),mu);
+% Plot interations example
+figure(name="Interations")
+tiles = tiledlayout(1,2);
+interationEx = L4results1.results.X0_2.sol_4;
+%interationEx = L4results1.results.X0_4.sol_2;
+deliminator = [10;15;25;100];
+nexttile
+hold on
+for idx = 1:length(deliminator)
+    % Pull out interation
+    X = interationEx.("interation_"+deliminator(idx));
+    % Plot Interations
+    x = X(:,1);
+    y = X(:,2);
+    plot(x,y,DisplayName="Iteration "+deliminator(idx))
+    if deliminator(idx) == deliminator(end)
+        scatter(EarthX,0,108,rgb(1,:),"filled",DisplayName="Earth")
+        scatter(MoonX,0,72,rgb(12,:),"filled",DisplayName="Moon")
+        scatter(L4(1),L4(2),72,rgb(10,:),"filled",...
+            "Marker","square",DisplayName="L4")
+    end
     
-    % Get Acceleration
-    ddxddy = [2*dxdy(2)+Vx+u(idx,1);-2*dxdy(1)+Vy+u(idx,2)];
-
-    % Calculate Hameltonian
-    H(idx) = transpose(pr)*dxdy + transpose(pv)*ddxddy - .5*norm(pv).^2;
 end
+hold off
+legend(Interpreter="latex",Location="best")
+xlabel("X-Position")
+ylabel("Y-Position")
+title("Transfers")
+axis square
+grid on
 
-figure()
-plot(H)
+nexttile
+semilogy(interationEx.err)
+title("Error")
+ylabel("$||G||$",Interpreter="latex")
+xlabel("Interations")
+axis square
+grid on
+
+title(tiles,"Iterations Demonstration")
+
 %% End of Code
 toc

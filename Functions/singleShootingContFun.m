@@ -60,7 +60,7 @@ while abs(norm(G)) > tol
     % If we cannot meet tolerances, then stop and marked failed
     [~, warnID] = lastwarn;
     if strcmp(warnID, 'MATLAB:ode113:IntegrationTolNotMet') ||...
-            abs(norm(G)) > 1e4
+            abs(norm(G)) > 1e4 || c > 1000
         % Skip to the next line
         fprintf('\n')
 

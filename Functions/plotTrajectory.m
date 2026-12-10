@@ -1,12 +1,12 @@
 function plotTrajectory(x,y,dx,dy,time,u,mu,L,figSave,figPop)
     figure()
-    plot(x,y)
+    plot(x,y,DisplayName="Trajectory")
     hold on
-    quiver(x,y,u(:,1),u(:,2))
+    quiver(x,y,u(:,1),u(:,2),DisplayName="Control Vector")
     EarthX = -mu;
     MoonX = 1-mu;
-    scatter(EarthX,0)
-    scatter(MoonX,0)
+    scatter(EarthX,0,DisplayName="Earth")
+    scatter(MoonX,0,DisplayName="Moon")
     scatter(L(1),L(2))
     hold off
     grid on

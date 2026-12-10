@@ -1,4 +1,4 @@
-function plotsolution(dataStruct,L4,L5,mu,figSave,figPop)
+function plotsolution(dataStruct,L4,L5,mu,figSave,figPop,fSize,name)
     
     % Get information
     X0_names = fieldnames(dataStruct);
@@ -6,6 +6,10 @@ function plotsolution(dataStruct,L4,L5,mu,figSave,figPop)
     % Get Earth and Moon Data
     EarthX = -mu;
     MoonX = 1-mu;
+
+    % Get colors
+    rgbEarth = orderedcolors("earth");
+    rgb12 = orderedcolors("gem12");
 
     % Plot the information
     for idx = 1:length(X0_names)
@@ -25,51 +29,52 @@ function plotsolution(dataStruct,L4,L5,mu,figSave,figPop)
             dy = current_data.(sol_names{jdx}).X(:,4);
             u = current_data.(sol_names{jdx}).u;
             t = current_data.(sol_names{jdx}).t;
+            err = current_data.(sol_names{jdx}).err;
             
             % Plot Solution
-            figure(Name=string(X0_names{idx}) + "_" + string(sol_names{jdx}))
-            tiles = tiledlayout(3,3);
-            nexttile
-            plot(t,x)
-            subtitle("$x$",Interpreter="latex")
-
-            nexttile
-            plot(t,y)
-            subtitle("$y$",Interpreter="latex")
-            
-            nexttile
-            text(0,0.5,"U Max = " + string(umax),...
-                "HorizontalAlignment","center")
-            hold on
-            text(0,0,"X_0 = " + X0_names{idx},...
-                "HorizontalAlignment","center")
-            text(0,1,"t_f = " + string(t(end)),...
-                "HorizontalAlignment","center")
-            hold off
-            ax = gca;
-            ax.Visible = 'off'; % Hide axes to show only text
-
-            nexttile(6)
-            plot(t,dx)
-            subtitle("$dx$",Interpreter="latex")
-
-            nexttile(9)
-            plot(t,dy)
-            subtitle("$dy$",Interpreter="latex")
-
-            nexttile(4,[2 2])
+            figure(Name=...
+                string(name+X0_names{idx}) + "_" + string(sol_names{jdx}))
+            tiles = tiledlayout(2,3);
+            nexttile(2,[2,2])
             plot(x,y,DisplayName="Trajectory")
             hold on
-            scatter(x(1),y(1),36,"green","filled","o",DisplayName="Start")
-            scatter(x(end),y(end),36,"red","filled","o",DisplayName="End")
+            scatter(x(1),y(1),72,rgb12(5,:),"filled","o",...
+                DisplayName="Start")
 
-            quiver(x,y,u(:,1),u(:,2),DisplayName="$\vec{u}$")
+            quiver(x,y,u(:,1),u(:,2),"k",DisplayName="$\vec{u}$")
 
-            scatter(EarthX,0,36,"blue","filled",DisplayName="Earth")
-            scatter(MoonX,0,36,"black","filled",DisplayName="Moon")
-            scatter(L4(1),L4(2),36,"cyan","filled",DisplayName="L4")
-            scatter(L5(1),L5(2),36,"cyan","filled",DisplayName="L5")
+            scatter(EarthX,0,108,rgbEarth(4,:),"filled",...
+                DisplayName="Earth")
+            scatter(MoonX,0,72,rgb12(12,:),"filled",DisplayName="Moon")
+            scatter(L4(1),L4(2),72,rgb12(10,:),"filled",...
+                "Marker","square",DisplayName="L4")
+            scatter(L5(1),L5(2),72,rgb12(10,:),"filled",...
+                "Marker","diamond",DisplayName="L5")
             hold off
+            legend(Interpreter="latex",Location="eastoutside")
+            xlabel("X-Position")
+            ylabel("Y-Position")
+            grid on
+
+            nexttile
+            unorm = vecnorm(u,2,2);
+            plot(t,unorm)
+            title("$||\vec{u}||$",Interpreter="latex")
+            xlabel("Time [s]")
+            grid on
+
+            nexttile
+            plot(t,cumsum(unorm))
+            title("Total $\vec{u}$",Interpreter="latex")
+            xlabel("Time [s]")
+            grid on
+
+            title(tiles,"Optimal Solution Found")
+            subtitle(tiles,"Max Control = " + string(umax) + ...
+                " | Final Time = " + ...
+                sprintf('%.1f', t(end)/pi) + "$\pi$",...
+                Interpreter="latex")
+            fontsize(fSize,"points")
 
             % Show plot in figure pop-up
             if figPop == 0; set(gcf,'Visible','off'); end
